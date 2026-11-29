@@ -36,8 +36,8 @@ namespace BetterPikes
 			return closestEnemyFormation != null && closestEnemyFormation.GetCountOfUnitsWithCondition(agent => agent.HasMount) >= formation.CountOfUnits / 4f && (closestEnemyFormation.GetReadonlyMovementOrderReference().OrderType == OrderType.Charge || closestEnemyFormation.GetReadonlyMovementOrderReference().OrderType == OrderType.ChargeWithTarget);
 		}
 
-		public static bool IsAheadOfPosition(Vec2 targetPosition, Vec2 referencePosition, Vec2 direction, float distance) => Vec2.DotProduct(targetPosition - (referencePosition + (direction * distance)), direction) > 0;
+		public static bool IsAheadOfPosition(Vec2 targetPosition, Vec2 sourcePosition, Vec2 direction, float distance) => Vec2.DotProduct(targetPosition - (sourcePosition + (direction * distance)), direction) > 0;
 
-		public static bool IsNearToPosition(Vec2 targetPosition, Vec2 referencePosition, float distance) => targetPosition.DistanceSquared(referencePosition) < MathF.Pow(distance, 2);
+		public static bool IsNearToPosition(Vec2 targetPosition, Vec2 sourcePosition, float distance) => targetPosition.DistanceSquared(sourcePosition) < MathF.Pow(distance, 2);
 	}
 }

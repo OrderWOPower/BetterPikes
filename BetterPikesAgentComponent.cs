@@ -16,15 +16,15 @@ namespace BetterPikes
 				float handleLength = BetterPikesHelper.GetWieldedWeapon(Agent).Item.WeaponDesign.UsedPieces[2].ScaledLength, handleOffset = BetterPikesHelper.GetWieldedWeapon(Agent).Item.WeaponDesign.UsedPieces[2].ScaledPieceOffset;
 				// Find the frame of the agent's main hand.
 				MatrixFrame mainHandFrame = Agent.AgentVisuals.GetGlobalFrame().TransformToParent(Agent.AgentVisuals.GetSkeleton().GetBoneEntitialFrameWithIndex(Agent.Monster.MainHandItemBoneIndex));
-				MatrixFrame handleFrontFrame = new MatrixFrame(mainHandFrame.rotation, mainHandFrame.origin).Elevate((handleLength * 0.4f) + handleOffset);
-				MatrixFrame handleBackFrame = new MatrixFrame(mainHandFrame.rotation, mainHandFrame.origin).Elevate((handleLength * 0.3f) + handleOffset);
+				MatrixFrame handleBottomFrame = new MatrixFrame(mainHandFrame.rotation, mainHandFrame.origin).Elevate((handleLength * 0.3f) + handleOffset);
+				MatrixFrame handleTopFrame = new MatrixFrame(handleBottomFrame.rotation, handleBottomFrame.origin).Elevate(handleLength * 0.1f);
 				// Get the closest agent colliding with the pike handle.
-				Agent collidedAgent = Mission.Current.RayCastForClosestAgent(handleFrontFrame.origin, handleBackFrame.origin, -1, 0.04f, out _);
+				Agent collidedAgent = Mission.Current.RayCastForClosestAgent(handleBottomFrame.origin, handleTopFrame.origin, -1, 0.04f, out _);
 
 				if (collidedAgent != null && collidedAgent.IsHuman && collidedAgent.IsEnemyOf(Agent) && !collidedAgent.HasMount)
 				{
 					// Push the collided agent away from the pike handle.
-					collidedAgent.TeleportToPosition(collidedAgent.Position - (collidedAgent.GetMovementDirection().ToVec3() * 0.02f));
+					collidedAgent.TeleportToPosition(collidedAgent.Position + (mainHandFrame.rotation.u * 0.02f));
 				}
 			}
 		}
