@@ -23,10 +23,15 @@ namespace BetterPikes
 		{
 			if (BetterPikesHelper.IsPike(attackInformation.AttackerWeapon))
 			{
-				// Multiply the blow magnitude of pikes.
-				baseMagnitude *= BetterPikesSettings.Instance.PikeBlowMagnitudeMultiplier;
+				Formation formation = attackInformation.AttackerFormation;
 
-				if (attackInformation.VictimAgent != null && attackInformation.VictimAgent.HasMount)
+				if (formation != null && (!formation.IsLoose || formation.ArrangementOrder == ArrangementOrder.ArrangementOrderCircle || formation.ArrangementOrder == ArrangementOrder.ArrangementOrderSquare))
+				{
+					// Multiply the blow magnitude of pikes.
+					baseMagnitude *= BetterPikesSettings.Instance.PikeBlowMagnitudeMultiplier;
+				}
+
+				if (!attackInformation.IsVictimAgentNull && attackInformation.DoesVictimHaveMountAgent)
 				{
 					// Further multiply the blow magnitude of pikes versus riders.
 					baseMagnitude *= 10;

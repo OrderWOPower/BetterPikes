@@ -15,9 +15,20 @@ namespace BetterPikes
 
 				if (hasEnemy)
 				{
-					formation.SetMovementOrder(MovementOrder.MovementOrderAdvance);
-					formation.SetArrangementOrder(ArrangementOrder.ArrangementOrderShieldWall);
-					formation.SetFormOrder(FormOrder.FormOrderDeep);
+					if (formation.GetReadonlyMovementOrderReference() != MovementOrder.MovementOrderAdvance)
+					{
+						formation.SetMovementOrder(MovementOrder.MovementOrderAdvance);
+					}
+
+					if (formation.ArrangementOrder != ArrangementOrder.ArrangementOrderShieldWall)
+					{
+						formation.SetArrangementOrder(ArrangementOrder.ArrangementOrderShieldWall);
+					}
+
+					if (formation.FormOrder != FormOrder.FormOrderDeep)
+					{
+						formation.SetFormOrder(FormOrder.FormOrderDeep);
+					}
 				}
 
 				if (formation.ArrangementOrder != ArrangementOrder.ArrangementOrderCircle)

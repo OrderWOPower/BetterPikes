@@ -27,7 +27,7 @@ namespace BetterPikes.InteractionWithOtherMods
 
 			private static bool Prefix(Agent agent)
 			{
-				if (BetterPikesHelper.IsWieldingPike(agent) && !BetterPikesSettings.Instance.CanPikemenPerformCinematicCharges)
+				if (BetterPikesHelper.IsPikeFormation(agent.Formation) && !BetterPikesSettings.Instance.CanPikemenPerformCinematicCharges)
 				{
 					// Disable cinematic charges for pikemen.
 					return false;
@@ -47,7 +47,7 @@ namespace BetterPikes.InteractionWithOtherMods
 
 			private static void Postfix(ref bool __result, Agent agent)
 			{
-				if (BetterPikesHelper.IsWieldingPike(agent) && !BetterPikesSettings.Instance.CanPikemenPerformCinematicCharges)
+				if (BetterPikesHelper.IsPikeFormation(agent.Formation) && !BetterPikesSettings.Instance.CanPikemenPerformCinematicCharges)
 				{
 					// Disable cinematic charges for pikemen.
 					__result = false;
