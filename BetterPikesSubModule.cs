@@ -52,8 +52,8 @@ namespace BetterPikes
 
 			foreach (MethodBase method in AccessTools.AllTypes().Where(type => type.IsSubclassOf(typeof(BehaviorComponent))).Select(type => AccessTools.Method(type, "TickOccasionally")).Where(method => method.DeclaringType != method.GetBaseDefinition().DeclaringType))
 			{
-				_harmony.Unpatch(method, AccessTools.Method(typeof(BetterPikesBehavior), "Postfix"));
-				_harmony.Patch(method, postfix: new HarmonyMethod(AccessTools.Method(typeof(BetterPikesBehavior), "Postfix")));
+				_harmony.Unpatch(method, AccessTools.Method(typeof(BetterPikesBehaviorComponent), "Postfix2"));
+				_harmony.Patch(method, postfix: new HarmonyMethod(AccessTools.Method(typeof(BetterPikesBehaviorComponent), "Postfix2")));
 			}
 		}
 

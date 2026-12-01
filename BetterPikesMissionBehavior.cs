@@ -55,16 +55,15 @@ namespace BetterPikes
 			{
 				if (BetterPikesHelper.IsPikeFormation(formation))
 				{
-					bool isTight = !formation.IsLoose, isMoving = formation.CachedCurrentVelocity.LengthSquared >= 1;
-					bool hasEnemy = formation.HasAnyEnemyFormationsThatIsNotEmpty(), isEnemyNearby = BetterPikesHelper.IsEnemyNearby(formation);
-					bool isCircleOrSquare = formation.ArrangementOrder == ArrangementOrder.ArrangementOrderCircle || formation.ArrangementOrder == ArrangementOrder.ArrangementOrderSquare;
-					float formationWidth = formation.Width, formationDepth = formation.Depth, formationDiagonal = MathF.Sqrt(MathF.Pow(formationWidth, 2) + MathF.Pow(formationDepth, 2));
+					bool isTight = !formation.IsLoose, hasEnemy = formation.HasAnyEnemyFormationsThatIsNotEmpty(), isEnemyNearby = BetterPikesHelper.IsEnemyNearby(formation);
+					bool shouldAlwaysReadyPikes = (formation.ArrangementOrder == ArrangementOrder.ArrangementOrderCircle || formation.ArrangementOrder == ArrangementOrder.ArrangementOrderSquare) && formation.CachedCurrentVelocity.LengthSquared < 1;
+					float formationWidth = formation.Width, formationDepth = formation.Depth, formationDiagonal = MathF.Sqrt(MathF.Pow(formationWidth, 2) + MathF.Pow(formationDepth, 2)), unitSpacing = formation.UnitSpacing;
 					Vec2 formationPosition = formation.CachedAveragePosition, formationOrderPosition = formation.OrderPosition, formationDirection = formation.CurrentDirection;
 					Formation.FormationIntegrityDataGroup cachedFormationIntegrityData = formation.CachedFormationIntegrityData;
 
 					foreach (Agent agent in formation.GetUnitsWithoutDetachedOnes().Where(a => a.IsHuman && a.IsActive()))
 					{
-						Vec2 agentPosition = agent.Position.AsVec2, currentPositionOfUnit = formation.GetCurrentGlobalPositionOfUnit(agent, true);
+						Vec2 agentPosition = agent.Position.AsVec2;
 						bool isAheadOfLastRank = BetterPikesHelper.IsAheadOfPosition(agentPosition, formationPosition, formationDirection, (-formationDepth / 2) - 1);
 						bool isNearToFormation = BetterPikesHelper.IsNearToPosition(agentPosition, formationPosition, (formationDiagonal / 2) + 1);
 
@@ -87,7 +86,7 @@ namespace BetterPikes
 						{
 							ActionIndexCache currentAction = agent.GetCurrentAction(1);
 
-							if (((isEnemyNearby && isTight && isAheadOfLastRank) || (isCircleOrSquare && !isMoving)) && isNearToFormation && BetterPikesHelper.IsWieldingPike(agent) && agent.IsAIControlled && !agent.IsDoingPassiveAttack)
+							if (((isEnemyNearby && isTight && isAheadOfLastRank) || shouldAlwaysReadyPikes) && isNearToFormation && BetterPikesHelper.IsWieldingPike(agent) && agent.IsAIControlled && !agent.IsDoingPassiveAttack)
 							{
 								agent.GetFormationFileAndRankInfo(out _, out int rankIndex);
 
@@ -121,7 +120,7 @@ namespace BetterPikes
 						if (isEnemyNearby && BetterPikesHelper.IsWieldingPike(agent) && agent.IsAIControlled)
 						{
 							// Ensure that the pikemen maintain their formation.
-							agent.SetFormationIntegrityData(currentPositionOfUnit, formationDirection, cachedFormationIntegrityData.AverageVelocityExcludeFarAgents, cachedFormationIntegrityData.AverageMaxUnlimitedSpeedExcludeFarAgents, cachedFormationIntegrityData.DeviationOfPositionsExcludeFarAgents, true);
+							agent.SetFormationIntegrityData(formation.GetCurrentGlobalPositionOfUnit(agent, true), formationDirection, cachedFormationIntegrityData.AverageVelocityExcludeFarAgents, cachedFormationIntegrityData.AverageMaxUnlimitedSpeedExcludeFarAgents, cachedFormationIntegrityData.DeviationOfPositionsExcludeFarAgents, true);
 
 							if (isTight && isNearToFormation && !BetterPikesSettings.Instance.CanPikemenTurnSideways)
 							{
@@ -137,11 +136,11 @@ namespace BetterPikes
 							}
 						}
 
-						if ((isTight || isCircleOrSquare) && BetterPikesHelper.IsWieldingPike(agent) && (agent.GetCurrentActionType(1) == Agent.ActionCodeType.ReadyMelee || agent.GetCurrentActionType(1) == Agent.ActionCodeType.ReleaseMelee) && BetterPikesSettings.Instance.DoPikesHaveCollision)
+						if (unitSpacing == 0 && BetterPikesHelper.IsWieldingPike(agent) && (agent.GetCurrentActionType(1) == Agent.ActionCodeType.ReadyMelee || agent.GetCurrentActionType(1) == Agent.ActionCodeType.ReleaseMelee) && BetterPikesSettings.Instance.DoPikesHaveCollision)
 						{
 							float handleLength = BetterPikesHelper.GetWieldedWeapon(agent).Item.WeaponDesign.UsedPieces[2].ScaledLength, handleOffset = BetterPikesHelper.GetWieldedWeapon(agent).Item.WeaponDesign.UsedPieces[2].ScaledPieceOffset;
 							// Find the frame of the agent's main hand.
-							MatrixFrame mainHandFrame = agent.AgentVisuals.GetGlobalFrame().TransformToParent(agent.AgentVisuals.GetSkeleton().GetBoneEntitialFrameWithIndex(agent.Monster.MainHandItemBoneIndex));
+							MatrixFrame mainHandFrame = agent.AgentVisuals.GetGlobalFrame().TransformToParent(agent.AgentVisuals.GetSkeleton().GetBoneEntitialFrame(agent.Monster.MainHandItemBoneIndex));
 							MatrixFrame handleBottomFrame = new MatrixFrame(mainHandFrame.rotation, mainHandFrame.origin).Elevate((handleLength * 0.3f) + handleOffset);
 							MatrixFrame handleTopFrame = new MatrixFrame(handleBottomFrame.rotation, handleBottomFrame.origin).Elevate(handleLength * 0.1f);
 							// Get the closest agent colliding with the pike handle.
@@ -157,14 +156,9 @@ namespace BetterPikes
 				}
 				else
 				{
-					foreach (Agent agent in formation.GetUnitsWithoutDetachedOnes().Where(a => a.IsHuman && a.IsActive()))
+					foreach (Agent agent in formation.GetUnitsWithoutDetachedOnes().Where(a => a.IsHuman && a.IsActive() && a.GetCurrentAction(1) == _readyThrustActionIndex || a.GetCurrentAction(1) == _guardUpActionIndex))
 					{
-						ActionIndexCache currentAction = agent.GetCurrentAction(1);
-
-						if (currentAction == _readyThrustActionIndex || currentAction == _guardUpActionIndex)
-						{
-							agent.SetActionChannel(1, ActionIndexCache.act_none, ignorePriority: true, blendInPeriod: 0.5f);
-						}
+						agent.SetActionChannel(1, ActionIndexCache.act_none, ignorePriority: true, blendInPeriod: 0.5f);
 					}
 				}
 			}

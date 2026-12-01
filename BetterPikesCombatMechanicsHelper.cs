@@ -23,9 +23,7 @@ namespace BetterPikes
 		{
 			if (BetterPikesHelper.IsPike(attackInformation.AttackerWeapon))
 			{
-				Formation formation = attackInformation.AttackerFormation;
-
-				if (formation != null && (!formation.IsLoose || formation.ArrangementOrder == ArrangementOrder.ArrangementOrderCircle || formation.ArrangementOrder == ArrangementOrder.ArrangementOrderSquare))
+				if (attackInformation.AttackerFormation != null && attackInformation.AttackerFormation.UnitSpacing == 0)
 				{
 					// Multiply the blow magnitude of pikes.
 					baseMagnitude *= BetterPikesSettings.Instance.PikeBlowMagnitudeMultiplier;
