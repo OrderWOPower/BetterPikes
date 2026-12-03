@@ -66,6 +66,7 @@ namespace BetterPikes
 						Vec2 agentPosition = agent.Position.AsVec2;
 						bool isAheadOfLastRank = BetterPikesHelper.IsAheadOfPosition(agentPosition, formationPosition, formationDirection, (-formationDepth / 2) - 1);
 						bool isNearToFormation = BetterPikesHelper.IsNearToPosition(agentPosition, formationPosition, (formationDiagonal / 2) + 1);
+						bool isWieldingPike = BetterPikesHelper.IsWieldingPike(agent);
 
 						if (isTight)
 						{
@@ -86,7 +87,7 @@ namespace BetterPikes
 						{
 							ActionIndexCache currentAction = agent.GetCurrentAction(1);
 
-							if (((isEnemyNearby && isTight && isAheadOfLastRank) || shouldAlwaysReadyPikes) && isNearToFormation && BetterPikesHelper.IsWieldingPike(agent) && agent.IsAIControlled && !agent.IsDoingPassiveAttack)
+							if (((isEnemyNearby && isTight && isAheadOfLastRank) || shouldAlwaysReadyPikes) && isNearToFormation && isWieldingPike && agent.IsAIControlled && !agent.IsDoingPassiveAttack)
 							{
 								agent.GetFormationFileAndRankInfo(out _, out int rankIndex);
 
@@ -117,39 +118,45 @@ namespace BetterPikes
 							}
 						}
 
-						if (isEnemyNearby && BetterPikesHelper.IsWieldingPike(agent) && agent.IsAIControlled)
+						if (isWieldingPike)
 						{
-							// Ensure that the pikemen maintain their formation.
-							agent.SetFormationIntegrityData(formation.GetCurrentGlobalPositionOfUnit(agent, true), formationDirection, cachedFormationIntegrityData.AverageVelocityExcludeFarAgents, cachedFormationIntegrityData.AverageMaxUnlimitedSpeedExcludeFarAgents, cachedFormationIntegrityData.DeviationOfPositionsExcludeFarAgents, true);
-
-							if (isTight && isNearToFormation && !BetterPikesSettings.Instance.CanPikemenTurnSideways)
+							if (isEnemyNearby && agent.IsAIControlled)
 							{
-								float angularDifference = (formationOrderPosition - formationPosition).RotationInRadians.ToDegrees() - agent.MovementDirectionAsAngle.ToDegrees();
-
-								angularDifference = ((((angularDifference + 180) % 360) + 360) % 360) - 180;
-
-								if (!MBMath.IsBetweenInclusive(angularDifference, -1, 1))
+								if (unitSpacing == 0)
 								{
-									// Prevent the pikemen from turning sideways when in pike formation.
-									agent.SetMovementDirection(Vec2.FromRotation(agent.MovementDirectionAsAngle + (angularDifference / 10).ToRadians()));
+									// Ensure that the pikemen maintain their formation.
+									agent.SetFormationIntegrityData(formation.GetCurrentGlobalPositionOfUnit(agent, true), formationDirection, cachedFormationIntegrityData.AverageVelocityExcludeFarAgents, cachedFormationIntegrityData.AverageMaxUnlimitedSpeedExcludeFarAgents, cachedFormationIntegrityData.DeviationOfPositionsExcludeFarAgents, true);
+								}
+
+								if (isTight && isNearToFormation && !BetterPikesSettings.Instance.CanPikemenTurnSideways)
+								{
+									float angularDifference = (formationOrderPosition - formationPosition).RotationInRadians.ToDegrees() - agent.MovementDirectionAsAngle.ToDegrees();
+
+									angularDifference = ((((angularDifference + 180) % 360) + 360) % 360) - 180;
+
+									if (!MBMath.IsBetweenInclusive(angularDifference, -1, 1))
+									{
+										// Prevent the pikemen from turning sideways when in pike formation.
+										agent.SetMovementDirection(Vec2.FromRotation(agent.MovementDirectionAsAngle + (angularDifference / 10).ToRadians()));
+									}
 								}
 							}
-						}
 
-						if (unitSpacing == 0 && BetterPikesHelper.IsWieldingPike(agent) && (agent.GetCurrentActionType(1) == Agent.ActionCodeType.ReadyMelee || agent.GetCurrentActionType(1) == Agent.ActionCodeType.ReleaseMelee) && BetterPikesSettings.Instance.DoPikesHaveCollision)
-						{
-							float handleLength = BetterPikesHelper.GetWieldedWeapon(agent).Item.WeaponDesign.UsedPieces[2].ScaledLength, handleOffset = BetterPikesHelper.GetWieldedWeapon(agent).Item.WeaponDesign.UsedPieces[2].ScaledPieceOffset;
-							// Find the frame of the agent's main hand.
-							MatrixFrame mainHandFrame = agent.AgentVisuals.GetGlobalFrame().TransformToParent(agent.AgentVisuals.GetSkeleton().GetBoneEntitialFrame(agent.Monster.MainHandItemBoneIndex));
-							MatrixFrame handleBottomFrame = new MatrixFrame(mainHandFrame.rotation, mainHandFrame.origin).Elevate((handleLength * 0.3f) + handleOffset);
-							MatrixFrame handleTopFrame = new MatrixFrame(handleBottomFrame.rotation, handleBottomFrame.origin).Elevate(handleLength * 0.1f);
-							// Get the closest agent colliding with the pike handle.
-							Agent collidedAgent = Mission.RayCastForClosestAgent(handleBottomFrame.origin, handleTopFrame.origin, -1, 0.04f, out _);
-
-							if (collidedAgent != null && collidedAgent.IsHuman && collidedAgent.IsEnemyOf(agent) && !collidedAgent.HasMount)
+							if (unitSpacing == 0 && (agent.GetCurrentActionType(1) == Agent.ActionCodeType.ReadyMelee || agent.GetCurrentActionType(1) == Agent.ActionCodeType.ReleaseMelee) && BetterPikesSettings.Instance.DoPikesHaveCollision)
 							{
-								// Push the collided agent away from the pike handle.
-								collidedAgent.TeleportToPosition(collidedAgent.Position + (mainHandFrame.rotation.u * 0.02f));
+								WeaponDesignElement handle = BetterPikesHelper.GetWieldedWeapon(agent).Item.WeaponDesign.UsedPieces[2];
+								// Find the frame of the agent's main hand.
+								MatrixFrame mainHandFrame = agent.AgentVisuals.GetGlobalFrame().TransformToParent(agent.AgentVisuals.GetSkeleton().GetBoneEntitialFrame(agent.Monster.MainHandItemBoneIndex));
+								MatrixFrame handleBottomFrame = new MatrixFrame(mainHandFrame.rotation, mainHandFrame.origin).Elevate(handle.ScaledPieceOffset + (handle.ScaledLength * 0.3f));
+								MatrixFrame handleTopFrame = new MatrixFrame(handleBottomFrame.rotation, handleBottomFrame.origin).Elevate(handle.ScaledLength * 0.1f);
+								// Get the closest agent colliding with the pike handle.
+								Agent collidedAgent = Mission.RayCastForClosestAgent(handleBottomFrame.origin, handleTopFrame.origin, -1, 0.04f, out _);
+
+								if (collidedAgent != null && collidedAgent.IsHuman && collidedAgent.IsEnemyOf(agent) && !collidedAgent.HasMount)
+								{
+									// Push the collided agent away from the pike handle.
+									collidedAgent.TeleportToPosition(collidedAgent.Position + (mainHandFrame.rotation.u * 0.02f));
+								}
 							}
 						}
 					}
