@@ -58,10 +58,11 @@ namespace BetterPikes
 						bool isAheadOfFirstRank = BetterPikesHelper.IsAheadOfPosition(agentPosition, formationPosition, formationDirection, (formationDepth / 2) + 1);
 						bool isAheadOfLastRank = BetterPikesHelper.IsAheadOfPosition(agentPosition, formationPosition, formationDirection, (-formationDepth / 2) - 1);
 
-						if (hasEnemy && (isAheadOfFirstRank || !isAheadOfLastRank) && agent.IsAIControlled && agent.CanMoveDirectlyToPosition(currentPositionOfUnit) && !agent.InteractingWithAnyGameObject())
+						if (hasEnemy && (isAheadOfFirstRank || !isAheadOfLastRank) && agent.CanBeAssignedForScriptedMovement() && agent.CanMoveDirectlyToPosition(currentPositionOfUnit) && agent.GetCurrentActionType(1) != Agent.ActionCodeType.Fall)
 						{
 							// Ensure that the pikemen maintain their formation.
 							agent.SetTargetPosition(currentPositionOfUnit);
+							agent.InvalidateTargetAgent();
 						}
 						else
 						{

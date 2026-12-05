@@ -72,15 +72,15 @@ namespace BetterPikes
 						{
 							BetterPikesAgentComponent agentComponent = _agentComponents.FirstOrDefault(c => c.IsOwnedBy(agent));
 
-							agentComponent.ForceWalking(hasEnemy && isAheadOfLastRank && !agent.InteractingWithAnyGameObject());
-							agentComponent.ForceRunning(!isAheadOfLastRank);
+							agentComponent.ForceWalking(hasEnemy && isAheadOfLastRank && isNearToFormation && !agent.InteractingWithAnyGameObject());
+							agentComponent.ForceRunning(!isAheadOfLastRank || !isNearToFormation);
 							agent.SetMaximumSpeedLimit(agent.GetMaximumForwardUnlimitedSpeed(), false);
-						}
 
-						if (agent.HumanAIComponent?.GetCurrentlyMovingGameObject() != null && agentPosition.DistanceSquared(agent.HumanAIComponent.GetCurrentlyMovingGameObject().GetUserFrameForAgent(agent).Origin.AsVec2) >= 25)
-						{
-							// Prevent the pikemen from picking up items that are further than 5m.
-							agent.StopUsingGameObject();
+							if (agent.HumanAIComponent?.GetCurrentlyMovingGameObject() != null && !BetterPikesHelper.IsNearToPosition(agent.HumanAIComponent.GetCurrentlyMovingGameObject().GetUserFrameForAgent(agent).Origin.AsVec2, agentPosition, 5))
+							{
+								// Prevent the pikemen from picking up items that are further than 5m.
+								agent.StopUsingGameObject();
+							}
 						}
 
 						if (MBRandom.RandomFloat < 0.2f)

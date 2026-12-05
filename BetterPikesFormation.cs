@@ -1,4 +1,6 @@
-﻿using HarmonyLib;
+﻿using System.Linq;
+using HarmonyLib;
+using TaleWorlds.Core;
 using TaleWorlds.Engine;
 using TaleWorlds.MountAndBlade;
 
@@ -24,8 +26,17 @@ namespace BetterPikes
 
 				if (!BetterPikesHelper.IsNearToPosition(formation.OrderPosition, formation.CachedAveragePosition, formation.Width / 2))
 				{
+					float holdDistance = formation.Depth / 2;
+					Formation closestAllyFormation = Mission.Current.Teams.Where(t => t.IsFriendOf(formation.Team)).SelectMany(t => t.FormationsIncludingSpecialAndEmpty).Where(f => f != formation).MinBy(f => f.CachedAveragePosition.DistanceSquared(formation.CachedAveragePosition));
+
+					if (closestAllyFormation != null && BetterPikesHelper.IsNearToPosition(formation.CachedAveragePosition, closestAllyFormation.CachedAveragePosition, (formation.Width / 2) + (closestAllyFormation.Width / 2)))
+					{
+						// Ensure that the pikemen do not clip into a friendly formation when holding their position.
+						holdDistance += BetterPikesHelper.IsAheadOfPosition(formation.CachedAveragePosition, closestAllyFormation.CachedAveragePosition, closestAllyFormation.CurrentDirection, 0) ? formation.Depth : -formation.Depth;
+					}
+
 					holdPosition = formation.CachedMedianPosition;
-					holdPosition.SetVec2(holdPosition.AsVec2 + (formation.CurrentDirection * (formation.Depth / 2)));
+					holdPosition.SetVec2(holdPosition.AsVec2 + (formation.CurrentDirection * holdDistance));
 				}
 
 				if (isThreatenedByCavalry)
