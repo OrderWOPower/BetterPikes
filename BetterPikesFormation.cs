@@ -2,6 +2,7 @@
 using HarmonyLib;
 using TaleWorlds.Core;
 using TaleWorlds.Engine;
+using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
 
 namespace BetterPikes
@@ -15,21 +16,20 @@ namespace BetterPikes
 
 			if (BetterPikesHelper.IsPikeFormation(formation) && formation.IsAIControlled && formation.CachedClosestEnemyFormation != null)
 			{
-				bool isThreatenedByCavalry = BetterPikesHelper.IsThreatenedByCavalry(formation);
-				bool isDisorganized = formation.CachedFormationIntegrityData.DeviationOfPositionsExcludeFarAgents >= 0.3f, isEnemyNearby = BetterPikesHelper.IsEnemyNearby(formation);
-				bool isUnderSignificantRangedAttack = formation.QuerySystem.IsUnderRangedAttack && formation.QuerySystem.UnderRangedAttackRatio >= 0.1f;
-				bool hasMovingAgents = formation.HasUnitsWithCondition(agent => agent.MovementVelocity.LengthSquared > 0);
+				Formation closestAllyFormation = Mission.Current.Teams.Where(t => t.IsFriendOf(formation.Team)).SelectMany(t => t.FormationsIncludingSpecialAndEmpty).Where(f => f != formation).MinBy(f => f.CachedAveragePosition.DistanceSquared(formation.CachedAveragePosition));
+				bool isThreatenedByCavalry = BetterPikesHelper.IsThreatenedByCavalry(formation), isDisorganized = formation.CachedFormationIntegrityData.DeviationOfPositionsExcludeFarAgents >= 0.3f;
+				bool isEnemyNearby = BetterPikesHelper.IsEnemyNearby(formation), isAllyNearby = closestAllyFormation != null && BetterPikesHelper.IsNearToPosition(formation.CachedAveragePosition, closestAllyFormation.CachedAveragePosition, formation.Width / 2);
+				bool isUnderSignificantRangedAttack = formation.QuerySystem.IsUnderRangedAttack && formation.QuerySystem.UnderRangedAttackRatio >= 0.1f, hasMovingAgents = formation.HasUnitsWithCondition(agent => agent.MovementVelocity.LengthSquared > 0);
 				bool hasObstructedAgents = formation.HasUnitsWithCondition(agent => !agent.CanMoveDirectlyToPosition(formation.GetOrderPositionOfUnit(agent).AsVec2));
 				bool hasFarAgents = formation.HasUnitsWithCondition(agent => !BetterPikesHelper.IsNearToPosition(agent.Position.AsVec2, formation.CachedAveragePosition, (formation.Width / 2) + 1));
-				bool shouldReorganize = isDisorganized && !isEnemyNearby && !isUnderSignificantRangedAttack && hasMovingAgents && !hasObstructedAgents;
+				bool shouldReorganize = isDisorganized && !isEnemyNearby && !isUnderSignificantRangedAttack && hasMovingAgents && (!hasObstructedAgents || isAllyNearby);
 				WorldPosition holdPosition = formation.CreateNewOrderWorldPosition(WorldPosition.WorldPositionEnforcedCache.None);
 
 				if (!BetterPikesHelper.IsNearToPosition(formation.OrderPosition, formation.CachedAveragePosition, formation.Width / 2))
 				{
 					float holdDistance = formation.Depth / 2;
-					Formation closestAllyFormation = Mission.Current.Teams.Where(t => t.IsFriendOf(formation.Team)).SelectMany(t => t.FormationsIncludingSpecialAndEmpty).Where(f => f != formation).MinBy(f => f.CachedAveragePosition.DistanceSquared(formation.CachedAveragePosition));
 
-					if (closestAllyFormation != null && BetterPikesHelper.IsNearToPosition(formation.CachedAveragePosition, closestAllyFormation.CachedAveragePosition, (formation.Width / 2) + (closestAllyFormation.Width / 2)))
+					if (isAllyNearby)
 					{
 						// Ensure that the pikemen do not clip into a friendly formation when holding their position.
 						holdDistance += BetterPikesHelper.IsAheadOfPosition(formation.CachedAveragePosition, closestAllyFormation.CachedAveragePosition, closestAllyFormation.CurrentDirection, 0) ? formation.Depth : -formation.Depth;
@@ -65,8 +65,16 @@ namespace BetterPikes
 
 			if (BetterPikesHelper.IsPikeFormation(formation) && formation.IsAIControlled && formation.CachedClosestEnemyFormation != null)
 			{
-				// If the formation is threatened by cavalry, make the pikemen form a circle. Else, make the pikemen form a shield wall.
-				order = BetterPikesHelper.IsThreatenedByCavalry(formation) ? ArrangementOrder.ArrangementOrderCircle : ArrangementOrder.ArrangementOrderShieldWall;
+				// Ensure that agents from friendly formations are not inside the pike formation when the pikemen form a circle or shield wall.
+				if (formation.GetCountOfUnitsWithCondition(agent => Mission.Current.GetNearbyAllyAgents(agent.Position.AsVec2, 1, agent.Team, new MBList<Agent>()).Any(allyAgent => allyAgent?.Formation != formation)) < formation.CountOfUnits / 20f || BetterPikesHelper.IsEnemyNearby(formation))
+				{
+					// If the formation is threatened by cavalry, make the pikemen form a circle. Else, make the pikemen form a shield wall.
+					order = BetterPikesHelper.IsThreatenedByCavalry(formation) ? ArrangementOrder.ArrangementOrderCircle : ArrangementOrder.ArrangementOrderShieldWall;
+				}
+				else
+				{
+					order = ArrangementOrder.ArrangementOrderLine;
+				}
 			}
 		}
 
