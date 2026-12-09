@@ -155,7 +155,7 @@ namespace BetterPikes
 								if (collidedAgent != null && collidedAgent.IsHuman && collidedAgent.IsEnemyOf(agent) && !collidedAgent.HasMount)
 								{
 									// Push the collided agent away from the pike handle.
-									collidedAgent.TeleportToPosition(collidedAgent.Position + (mainHandFrame.rotation.u * 0.02f));
+									collidedAgent.TeleportToPosition(collidedAgent.Position + (mainHandFrame.rotation.u * 0.03f));
 								}
 							}
 						}

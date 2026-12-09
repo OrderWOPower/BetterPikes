@@ -17,10 +17,10 @@ namespace BetterPikes
 			if (BetterPikesHelper.IsPikeFormation(formation) && formation.IsAIControlled && formation.CachedClosestEnemyFormation != null)
 			{
 				Formation closestAllyFormation = Mission.Current.Teams.Where(t => t.IsFriendOf(formation.Team)).SelectMany(t => t.FormationsIncludingSpecialAndEmpty).Where(f => f != formation).MinBy(f => f.CachedAveragePosition.DistanceSquared(formation.CachedAveragePosition));
-				bool isDisorganized = formation.CachedFormationIntegrityData.DeviationOfPositionsExcludeFarAgents >= 0.3f, isUnderSignificantRangedAttack = formation.QuerySystem.IsUnderRangedAttack && formation.QuerySystem.UnderRangedAttackRatio >= 0.1f;
-				bool isEnemyNearby = BetterPikesHelper.IsEnemyNearby(formation), isNearToOrderPosition = BetterPikesHelper.IsNearToPosition(formation.OrderPosition, formation.CachedAveragePosition, formation.Width / 2);
 				bool isAllyNearby = closestAllyFormation != null && BetterPikesHelper.IsNearToPosition(formation.CachedAveragePosition, closestAllyFormation.CachedAveragePosition, (formation.Width / 2) + (closestAllyFormation.Width / 2));
 				bool isAheadOfAlly = closestAllyFormation != null && BetterPikesHelper.IsAheadOfPosition(formation.CachedAveragePosition, closestAllyFormation.CachedAveragePosition, closestAllyFormation.CurrentDirection, 0);
+				bool isDisorganized = formation.CachedFormationIntegrityData.DeviationOfPositionsExcludeFarAgents >= (!isAllyNearby ? 0.3f : 0.4f), isUnderSignificantRangedAttack = formation.QuerySystem.IsUnderRangedAttack && formation.QuerySystem.UnderRangedAttackRatio >= 0.1f;
+				bool isEnemyNearby = BetterPikesHelper.IsEnemyNearby(formation), isNearToOrderPosition = BetterPikesHelper.IsNearToPosition(formation.OrderPosition, formation.CachedAveragePosition, formation.Width / 2);
 				bool isThreatenedByCavalry = BetterPikesHelper.IsThreatenedByCavalry(formation), hasMovingAgents = formation.HasUnitsWithCondition(agent => agent.MovementVelocity.LengthSquared > 0);
 				bool hasObstructedAgents = formation.HasUnitsWithCondition(agent => !agent.CanMoveDirectlyToPosition(formation.GetOrderPositionOfUnit(agent).AsVec2));
 				bool hasFarAgents = formation.HasUnitsWithCondition(agent => !BetterPikesHelper.IsNearToPosition(agent.Position.AsVec2, formation.CachedAveragePosition, (formation.Width / 2) + 1));
