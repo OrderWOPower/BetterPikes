@@ -57,7 +57,7 @@ namespace BetterPikes
 				{
 					bool isTight = !formation.IsLoose, hasEnemy = formation.HasAnyEnemyFormationsThatIsNotEmpty(), isEnemyNearby = BetterPikesHelper.IsEnemyNearby(formation);
 					bool shouldAlwaysReadyPikes = (formation.ArrangementOrder == ArrangementOrder.ArrangementOrderCircle || formation.ArrangementOrder == ArrangementOrder.ArrangementOrderSquare) && formation.CachedCurrentVelocity.LengthSquared < 1;
-					float formationWidth = formation.Width, formationDepth = formation.Depth, formationDiagonal = MathF.Sqrt(MathF.Pow(formationWidth, 2) + MathF.Pow(formationDepth, 2)), unitSpacing = formation.UnitSpacing;
+					float formationWidth = formation.Width, formationDepth = formation.Depth, formationDiagonal = MathF.Sqrt((formationWidth * formationWidth) + (formationDepth * formationDepth)), unitSpacing = formation.UnitSpacing;
 					Vec2 formationPosition = formation.CachedAveragePosition, formationOrderPosition = formation.OrderPosition, formationDirection = formation.CurrentDirection;
 					Formation.FormationIntegrityDataGroup cachedFormationIntegrityData = formation.CachedFormationIntegrityData;
 

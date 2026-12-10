@@ -26,7 +26,12 @@ namespace BetterPikes
 
 		public static bool IsPikeFormation(Formation formation) => formation != null && formation.CountOfUnits > 1 && formation.GetCountOfUnitsWithCondition(agent => IsWieldingPike(agent)) >= formation.CountOfUnits * BetterPikesSettings.Instance.MinPikemenPercentInPikeFormation && formation.FiringOrder != FiringOrder.FiringOrderHoldYourFire;
 
-		public static bool IsEnemyNearby(Formation formation) => formation?.CachedClosestEnemyFormationDistanceSquared <= MathF.Pow(BetterPikesSettings.Instance.MaxDistanceToReadyPikes, 2);
+		public static bool IsEnemyNearby(Formation formation)
+		{
+			float distance = BetterPikesSettings.Instance.MaxDistanceToReadyPikes;
+
+			return formation?.CachedClosestEnemyFormationDistanceSquared <= distance * distance;
+		}
 
 		public static bool IsThreatenedByCavalry(Formation formation)
 		{
@@ -38,6 +43,6 @@ namespace BetterPikes
 
 		public static bool IsAheadOfPosition(Vec2 targetPosition, Vec2 sourcePosition, Vec2 direction, float distance) => Vec2.DotProduct(targetPosition - (sourcePosition + (direction * distance)), direction) > 0;
 
-		public static bool IsNearToPosition(Vec2 targetPosition, Vec2 sourcePosition, float distance) => targetPosition.DistanceSquared(sourcePosition) < MathF.Pow(distance, 2);
+		public static bool IsNearToPosition(Vec2 targetPosition, Vec2 sourcePosition, float distance) => targetPosition.DistanceSquared(sourcePosition) < distance * distance;
 	}
 }
