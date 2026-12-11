@@ -31,7 +31,7 @@ namespace BetterPikes
 				hasStraightPathToTarget = pathDistance * pathDistance < formation.CachedAveragePosition.DistanceSquared(formation.OrderPosition) * 1.1f;
 
 				// Ensure that the pikemen do not clip into a friendly formation when holding their position.
-				if (!isNearToTarget && (!isAllyNearby || !isAheadOfAlly))
+				if (!isNearToTarget && (!isAllyNearby || !isAheadOfAlly || isThreatenedByCavalry))
 				{
 					targetPosition = formationPosition;
 					targetPosition.SetVec2(targetPosition.AsVec2 + (formation.CurrentDirection * formation.Depth / 2));
@@ -63,14 +63,19 @@ namespace BetterPikes
 
 			if (BetterPikesHelper.IsPikeFormation(formation) && formation.IsAIControlled && formation.CachedClosestEnemyFormation != null)
 			{
-				// Ensure that agents from friendly formations are not clipping into the pike formation when the pikemen form a circle or shield wall.
-				if (formation.GetCountOfUnitsWithCondition(agent => Mission.Current.GetNearbyAllyAgents(agent.Position.AsVec2, 1, agent.Team, new MBList<Agent>()).Any(allyAgent => allyAgent?.Formation != formation)) < formation.CountOfUnits / 20f || BetterPikesHelper.IsEnemyNearby(formation))
+				if (BetterPikesHelper.IsThreatenedByCavalry(formation))
 				{
-					// If the formation is threatened by cavalry, make the pikemen form a circle. Else, make the pikemen form a shield wall.
-					order = BetterPikesHelper.IsThreatenedByCavalry(formation) ? ArrangementOrder.ArrangementOrderCircle : ArrangementOrder.ArrangementOrderShieldWall;
+					// If the formation is threatened by cavalry, make the pikemen form a circle.
+					order = ArrangementOrder.ArrangementOrderCircle;
+				}
+				else if (formation.GetCountOfUnitsWithCondition(agent => Mission.Current.GetNearbyAllyAgents(agent.Position.AsVec2, 1, agent.Team, new MBList<Agent>()).Any(allyAgent => allyAgent?.Formation != formation)) < formation.CountOfUnits / 20f || BetterPikesHelper.IsEnemyNearby(formation))
+				{
+					// Else, make the pikemen form a shield wall.
+					order = ArrangementOrder.ArrangementOrderShieldWall;
 				}
 				else
 				{
+					// Allow agents from friendly formations to weave through the pikemen.
 					order = ArrangementOrder.ArrangementOrderLine;
 				}
 			}
