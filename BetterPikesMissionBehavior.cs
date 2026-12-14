@@ -53,6 +53,8 @@ namespace BetterPikes
 
 			foreach (Formation formation in Mission.Teams.SelectMany(team => team.FormationsIncludingSpecialAndEmpty))
 			{
+				IEnumerable<Agent> agents = formation.GetUnitsWithoutDetachedOnes().Where(a => a.IsHuman && a.IsActive());
+
 				if (BetterPikesHelper.IsPikeFormation(formation))
 				{
 					Vec2 formationPosition = formation.CachedAveragePosition, formationDirection = formation.CurrentDirection;
@@ -60,9 +62,9 @@ namespace BetterPikes
 					bool isTight = !formation.IsLoose, hasEnemy = formation.HasAnyEnemyFormationsThatIsNotEmpty(), isEnemyNearby = BetterPikesHelper.IsEnemyNearby(formation);
 					bool shouldAlwaysReadyPikes = (formation.ArrangementOrder == ArrangementOrder.ArrangementOrderCircle || formation.ArrangementOrder == ArrangementOrder.ArrangementOrderSquare) && formation.CachedCurrentVelocity.LengthSquared < 1;
 					float formationWidth = formation.Width, formationDepth = formation.Depth, formationDiagonal = MathF.Sqrt((formationWidth * formationWidth) + (formationDepth * formationDepth));
-					float formationRotation = (formation.OrderPosition - formationPosition).RotationInRadians.ToDegrees(), unitSpacing = formation.UnitSpacing;
+					float targetRotation = agents.Where(agent => BetterPikesHelper.IsWieldingPike(agent)).Average(agent => agent.MovementDirectionAsAngle).ToDegrees(), unitSpacing = formation.UnitSpacing;
 
-					foreach (Agent agent in formation.GetUnitsWithoutDetachedOnes().Where(a => a.IsHuman && a.IsActive()))
+					foreach (Agent agent in agents)
 					{
 						Vec2 agentPosition = agent.Position.AsVec2;
 						bool isAheadOfLastRank = BetterPikesHelper.IsAheadOfPosition(agentPosition, formationPosition, formationDirection, (-formationDepth / 2) - 1);
@@ -132,18 +134,18 @@ namespace BetterPikes
 
 								if (isTight && isNearToFormation && !BetterPikesSettings.Instance.CanPikemenTurnSideways)
 								{
-									float angularDifference = formationRotation - agentRotation;
+									float angularDifference = targetRotation - agentRotation;
 
 									angularDifference = ((((angularDifference + 180) % 360) + 360) % 360) - 180;
 
 									// Prevent the pikemen from turning sideways when in pike formation.
 									if (angularDifference > 15)
 									{
-										agent.SetMovementDirection(Vec2.FromRotation((formationRotation - 15).ToRadians()));
+										agent.SetMovementDirection(Vec2.FromRotation((targetRotation - 15).ToRadians()));
 									}
 									else if (angularDifference < -15)
 									{
-										agent.SetMovementDirection(Vec2.FromRotation((formationRotation + 15).ToRadians()));
+										agent.SetMovementDirection(Vec2.FromRotation((targetRotation + 15).ToRadians()));
 									}
 								}
 							}
@@ -169,7 +171,7 @@ namespace BetterPikes
 				}
 				else
 				{
-					foreach (Agent agent in formation.GetUnitsWithoutDetachedOnes().Where(a => a.IsHuman && a.IsActive() && (a.GetCurrentAction(1) == _readyThrustActionIndex || a.GetCurrentAction(1) == _guardUpActionIndex)))
+					foreach (Agent agent in agents.Where(a => a.GetCurrentAction(1) == _readyThrustActionIndex || a.GetCurrentAction(1) == _guardUpActionIndex))
 					{
 						agent.SetActionChannel(1, ActionIndexCache.act_none, ignorePriority: true, blendInPeriod: 0.5f);
 					}

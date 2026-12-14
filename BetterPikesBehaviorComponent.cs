@@ -38,8 +38,8 @@ namespace BetterPikes
 
 				if (formation.ArrangementOrder != ArrangementOrder.ArrangementOrderCircle)
 				{
-					float formationDepth = formation.Depth;
 					Vec2 formationPosition = formation.CachedAveragePosition, formationDirection = formation.CurrentDirection;
+					float formationDepth = formation.Depth;
 
 					formation.ApplyActionOnEachUnit(delegate (Agent agent)
 					{
