@@ -26,9 +26,11 @@
     <string id="BetterPikes20" text="长矛兵可以因骑兵冲锋而陷入恐慌（RBM的一项功能）。默认禁用。" />
     <string id="BetterPikes21" text="长矛兵可以踢和盾击" />
     <string id="BetterPikes22" text="长矛兵可以踢和盾击（RBM的一项功能）。默认禁用。" />
-    <string id="BetterPikes23" text="长矛兵可以执行电影般的战斗动作" />
-    <string id="BetterPikes24" text="长矛兵可以执行格挡反击、终结技与大师打击（Artem's Cinematic Combat的一项功能）。默认禁用。" />
+    <string id="BetterPikes23" text="长矛兵可以执行电影般的战斗" />
+    <string id="BetterPikes24" text="长矛兵可以执行格挡反击与终结技（Artem's Cinematic Combat的一项功能）。默认禁用。" />
     <string id="BetterPikes25" text="长矛兵可以执行电影般的冲锋" />
     <string id="BetterPikes26" text="长矛兵可以执行电影般的冲锋（Artem's Cinematic Charges的一项功能）。默认禁用。" />
+    <string id="BetterPikes27" text="长矛兵可以执行大师打击" />
+    <string id="BetterPikes28" text="长矛兵可以执行大师打击（Artem's Master Strikes的一项功能）。默认禁用。" />
   </strings>
 </base>

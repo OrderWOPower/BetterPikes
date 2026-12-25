@@ -9,7 +9,7 @@ namespace BetterPikes
 	public class BetterPikesMissionBehavior : MissionBehavior
 	{
 		private readonly ActionIndexCache _readyThrustActionIndex, _guardUpActionIndex;
-		private readonly List<BetterPikesAgentComponent> _agentComponents;
+		private readonly Dictionary<Agent, BetterPikesAgentComponent> _agentComponents;
 
 		public override MissionBehaviorType BehaviorType => MissionBehaviorType.Other;
 
@@ -17,7 +17,7 @@ namespace BetterPikes
 		{
 			_readyThrustActionIndex = ActionIndexCache.Create("act_ready_thrust_pike");
 			_guardUpActionIndex = ActionIndexCache.Create("act_guard_up_pike");
-			_agentComponents = new List<BetterPikesAgentComponent>();
+			_agentComponents = new Dictionary<Agent, BetterPikesAgentComponent>();
 		}
 
 		public override void OnAgentBuild(Agent agent, Banner banner)
@@ -29,11 +29,11 @@ namespace BetterPikes
 				agent.AddComponent(agentComponent);
 				agent.SetHasOnAiInputSetCallback(true);
 
-				_agentComponents.Add(agentComponent);
+				_agentComponents.Add(agent, agentComponent);
 			}
 		}
 
-		public override void OnAgentRemoved(Agent affectedAgent, Agent affectorAgent, AgentState agentState, KillingBlow blow) => _agentComponents.RemoveAll(c => c.IsOwnedBy(affectedAgent));
+		public override void OnAgentRemoved(Agent affectedAgent, Agent affectorAgent, AgentState agentState, KillingBlow blow) => _agentComponents.Remove(affectedAgent);
 
 		public override void OnAgentPanicked(Agent affectedAgent)
 		{
@@ -45,7 +45,7 @@ namespace BetterPikes
 
 		public override void OnMissionTick(float dt)
 		{
-			foreach (BetterPikesAgentComponent agentComponent in _agentComponents)
+			foreach (BetterPikesAgentComponent agentComponent in _agentComponents.Values)
 			{
 				agentComponent.ForceWalking(false);
 				agentComponent.ForceRunning(false);
@@ -62,7 +62,7 @@ namespace BetterPikes
 					bool isTight = !formation.IsLoose, hasEnemy = formation.HasAnyEnemyFormationsThatIsNotEmpty(), isEnemyNearby = BetterPikesHelper.IsEnemyNearby(formation);
 					bool shouldAlwaysReadyPikes = (formation.ArrangementOrder == ArrangementOrder.ArrangementOrderCircle || formation.ArrangementOrder == ArrangementOrder.ArrangementOrderSquare) && formation.CachedCurrentVelocity.LengthSquared < 1;
 					float formationWidth = formation.Width, formationDepth = formation.Depth, formationDiagonal = MathF.Sqrt((formationWidth * formationWidth) + (formationDepth * formationDepth));
-					float targetRotation = agents.Where(agent => BetterPikesHelper.IsWieldingPike(agent)).Average(agent => agent.MovementDirectionAsAngle).ToDegrees(), unitSpacing = formation.UnitSpacing;
+					float unitSpacing = formation.UnitSpacing, targetRotation = agents.Where(agent => BetterPikesHelper.IsWieldingPike(agent)).Average(agent => agent.MovementDirectionAsAngle).ToDegrees();
 
 					foreach (Agent agent in agents)
 					{
@@ -74,11 +74,12 @@ namespace BetterPikes
 
 						if (isTight)
 						{
-							BetterPikesAgentComponent agentComponent = _agentComponents.FirstOrDefault(c => c.IsOwnedBy(agent));
-
-							agentComponent.ForceWalking(hasEnemy && isAheadOfLastRank && isNearToFormation && !agent.InteractingWithAnyGameObject());
-							agentComponent.ForceRunning(!isAheadOfLastRank || !isNearToFormation);
-							agent.SetMaximumSpeedLimit(agent.GetMaximumForwardUnlimitedSpeed(), false);
+							if (_agentComponents.TryGetValue(agent, out BetterPikesAgentComponent agentComponent))
+							{
+								agentComponent.ForceWalking(hasEnemy && isAheadOfLastRank && isNearToFormation && !agent.InteractingWithAnyGameObject());
+								agentComponent.ForceRunning(!isAheadOfLastRank || !isNearToFormation);
+								agent.SetMaximumSpeedLimit(agent.GetMaximumForwardUnlimitedSpeed(), false);
+							}
 
 							if (agent.HumanAIComponent?.GetCurrentlyMovingGameObject() != null && !BetterPikesHelper.IsNearToPosition(agent.HumanAIComponent.GetCurrentlyMovingGameObject().GetUserFrameForAgent(agent).Origin.AsVec2, agentPosition, 5))
 							{

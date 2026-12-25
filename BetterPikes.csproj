@@ -71,6 +71,7 @@
     <Compile Include="BetterPikesCombatMechanicsHelper.cs" />
     <Compile Include="BetterPikesFormation.cs" />
     <Compile Include="BetterPikesHelper.cs" />
+    <Compile Include="InteractionWithOtherMods\BetterPikesMasterStrikesInteraction.cs" />
     <Compile Include="InteractionWithOtherMods\BetterPikesRbmInteraction.cs" />
     <Compile Include="BetterPikesMissionBehavior.cs" />
     <Compile Include="BetterPikesSettings.cs" />

@@ -50,12 +50,16 @@ namespace BetterPikes
 		[SettingPropertyGroup("{=BetterPikes04}Other Mods", GroupOrder = 3)]
 		public bool CanPikemenKickBash { get; set; } = false;
 
-		[SettingPropertyBool("{=BetterPikes23}Pikemen Can Perform Cinematic Combat Actions", Order = 2, RequireRestart = false, HintText = "{=BetterPikes24}Pikemen can perform matched combat actions, kill moves and master strikes (a feature from Artem's Cinematic Combat). Disabled by default.")]
+		[SettingPropertyBool("{=BetterPikes23}Pikemen Can Perform Cinematic Combat", Order = 2, RequireRestart = false, HintText = "{=BetterPikes24}Pikemen can perform matched combat actions and kill moves (a feature from Artem's Cinematic Combat). Disabled by default.")]
 		[SettingPropertyGroup("{=BetterPikes04}Other Mods", GroupOrder = 3)]
 		public bool CanPikemenPerformCinematicCombat { get; set; } = false;
 
 		[SettingPropertyBool("{=BetterPikes25}Pikemen Can Perform Cinematic Charges", Order = 3, RequireRestart = false, HintText = "{=BetterPikes26}Pikemen can perform cinematic charges (a feature from Artem's Cinematic Charges). Disabled by default.")]
 		[SettingPropertyGroup("{=BetterPikes04}Other Mods", GroupOrder = 3)]
 		public bool CanPikemenPerformCinematicCharges { get; set; } = false;
+
+		[SettingPropertyBool("{=BetterPikes27}Pikemen Can Perform Master Strikes", Order = 4, RequireRestart = false, HintText = "{=BetterPikes28}Pikemen can perform master strikes (a feature from Artem's Master Strikes). Disabled by default.")]
+		[SettingPropertyGroup("{=BetterPikes04}Other Mods", GroupOrder = 3)]
+		public bool CanPikemenPerformMasterStrikes { get; set; } = false;
 	}
 }

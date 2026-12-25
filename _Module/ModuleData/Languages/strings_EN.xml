@@ -26,9 +26,11 @@
     <string id="BetterPikes20" text="Pikemen can panic from cavalry charges (a feature from RBM). Disabled by default." />
     <string id="BetterPikes21" text="Pikemen Can Kick and Bash" />
     <string id="BetterPikes22" text="Pikemen can kick and bash (a feature from RBM). Disabled by default." />
-    <string id="BetterPikes23" text="Pikemen Can Perform Cinematic Combat Actions" />
-    <string id="BetterPikes24" text="Pikemen can perform matched combat actions, kill moves and master strikes (a feature from Artem's Cinematic Combat). Disabled by default." />
+    <string id="BetterPikes23" text="Pikemen Can Perform Cinematic Combat" />
+    <string id="BetterPikes24" text="Pikemen can perform matched combat actions and kill moves (a feature from Artem's Cinematic Combat). Disabled by default." />
     <string id="BetterPikes25" text="Pikemen Can Perform Cinematic Charges" />
     <string id="BetterPikes26" text="Pikemen can perform cinematic charges (a feature from Artem's Cinematic Charges). Disabled by default." />
+    <string id="BetterPikes27" text="Pikemen Can Perform Master Strikes" />
+    <string id="BetterPikes28" text="Pikemen can perform master strikes (a feature from Artem's Master Strikes). Disabled by default." />
   </strings>
 </base>

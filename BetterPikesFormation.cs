@@ -24,7 +24,7 @@ namespace BetterPikes
 				bool isThreatenedByCavalry = BetterPikesHelper.IsThreatenedByCavalry(formation), isDisorganized = formation.CachedFormationIntegrityData.DeviationOfPositionsExcludeFarAgents >= 0.3f;
 				bool isUnderSignificantRangedAttack = formation.QuerySystem.IsUnderRangedAttack && formation.QuerySystem.UnderRangedAttackRatio >= 0.1f, isEnemyNearby = BetterPikesHelper.IsEnemyNearby(formation);
 				bool hasFarAgents = formation.HasUnitsWithCondition(agent => !BetterPikesHelper.IsNearToPosition(agent.Position.AsVec2, formation.CachedAveragePosition, (formation.Width / 2) + 1));
-				bool hasStraightPathToTarget, hasMovingAgents = formation.HasUnitsWithCondition(agent => agent.MovementVelocity.LengthSquared > 0);
+				bool hasMovingAgents = formation.HasUnitsWithCondition(agent => agent.MovementVelocity.LengthSquared > 0), hasStraightPathToTarget;
 				bool hasObstructedAgents = formation.HasUnitsWithCondition(agent => !agent.CanMoveDirectlyToPosition(formation.GetCurrentGlobalPositionOfUnit(agent, true)));
 
 				Mission.Current.Scene.GetPathDistanceBetweenPositions(ref formationPosition, ref targetPosition, 0f, out float pathDistance);

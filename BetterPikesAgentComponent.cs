@@ -44,7 +44,5 @@ namespace BetterPikes
 		public void ForceWalking(bool shouldWalk) => _shouldWalk = shouldWalk;
 
 		public void ForceRunning(bool shouldRun) => _shouldRun = shouldRun;
-
-		public bool IsOwnedBy(Agent agent) => Agent == agent;
 	}
 }
