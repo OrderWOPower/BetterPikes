@@ -1,26 +1,46 @@
-﻿using TaleWorlds.MountAndBlade;
+﻿using System.Reflection;
+using HarmonyLib;
+using TaleWorlds.MountAndBlade;
 
 namespace BetterPikes.InteractionWithOtherMods
 {
 	public class BetterPikesRbmInteraction
 	{
-		private static bool Prefix(Agent victim)
+		[HarmonyPatch]
+		public class BetterPikesRbmInteractionPanicFromCharge
 		{
-			if (BetterPikesHelper.IsPikeFormation(victim.Formation) && !BetterPikesSettings.Instance.CanPikemenPanicFromCharge)
-			{
-				// Exclude pikemen from panicking due to cavalry charges.
-				return false;
-			}
+			private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.Inner(AccessTools.TypeByName("RBMAI.AgentAi"), "ChargeDamageCallbackPatch"), "PanicFromCharge");
 
-			return true;
+			// Check whether RBM is loaded.
+			private static bool Prepare() => TargetMethod() != null;
+
+			private static bool Prefix(Agent victim)
+			{
+				if (BetterPikesHelper.IsPikeFormation(victim.Formation) && !BetterPikesSettings.Instance.CanPikemenPanicFromCharge)
+				{
+					// Exclude pikemen from panicking due to cavalry charges.
+					return false;
+				}
+
+				return true;
+			}
 		}
 
-		private static void Postfix(ref bool __result, Agent ___Agent)
+		[HarmonyPatch]
+		public class BetterPikesRbmInteractionKickBash
 		{
-			if (BetterPikesHelper.IsWieldingPike(___Agent) && !BetterPikesSettings.Instance.CanPikemenKickBash)
+			private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.Inner(AccessTools.TypeByName("RBMStance.KickBash"), "AiKickBashComponent"), "CanAttempt");
+
+			// Check whether RBM is loaded.
+			private static bool Prepare() => TargetMethod() != null;
+
+			private static void Postfix(ref bool __result, Agent ___Agent)
 			{
-				// Disable kicking and bashing for pikemen.
-				__result = false;
+				if (BetterPikesHelper.IsWieldingPike(___Agent) && !BetterPikesSettings.Instance.CanPikemenKickBash)
+				{
+					// Disable kicking and bashing for pikemen.
+					__result = false;
+				}
 			}
 		}
 	}

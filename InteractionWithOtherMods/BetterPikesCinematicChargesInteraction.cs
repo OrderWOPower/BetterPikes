@@ -6,14 +6,23 @@ namespace BetterPikes.InteractionWithOtherMods
 {
 	public class BetterPikesCinematicChargesInteraction
 	{
-		public static void Postfix(ref bool __result, Agent agent)
+		[HarmonyPatch]
+		public class BetterPikesCinematicChargesInteractionSprinting
 		{
-			Formation formation = agent.Formation;
+			private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("SprintAgentComponent"), "ShouldSprint");
 
-			if (BetterPikesHelper.IsPikeFormation(formation) && BetterPikesHelper.IsAheadOfPosition(agent.Position.AsVec2, formation.CachedAveragePosition, formation.CurrentDirection, 0) && !BetterPikesSettings.Instance.CanPikemenPerformCinematicCharges)
+			// Check whether Artem's Cinematic Charges is loaded.
+			private static bool Prepare() => TargetMethod() != null;
+
+			public static void Postfix(ref bool __result, Agent agent)
 			{
-				// Disable sprinting for pikemen.
-				__result = false;
+				Formation formation = agent.Formation;
+
+				if (BetterPikesHelper.IsPikeFormation(formation) && BetterPikesHelper.IsAheadOfPosition(agent.Position.AsVec2, formation.CachedAveragePosition, formation.CurrentDirection, 0) && !BetterPikesSettings.Instance.CanPikemenPerformCinematicCharges)
+				{
+					// Disable sprinting for pikemen.
+					__result = false;
+				}
 			}
 		}
 
