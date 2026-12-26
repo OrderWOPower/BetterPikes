@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
@@ -7,53 +6,31 @@ using TaleWorlds.MountAndBlade;
 
 namespace BetterPikes.InteractionWithOtherMods
 {
+	[HarmonyPatch]
+	[HarmonyPatchCategory("InteractionWithOtherMods")]
 	public class BetterPikesCinematicCombatInteraction
 	{
-		[HarmonyPatch]
-		[HarmonyPatchCategory("InteractionWithOtherMods")]
-		public class BetterPikesCinematicCombatInteractionNonPlayer
+		private static IEnumerable<MethodBase> TargetMethods()
 		{
-			private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("CinematicCombatMissionLogic"), "OnAgentHit");
-
-			// Check whether Artem's Cinematic Combat is loaded.
-			private static bool Prepare() => TargetMethod() != null;
-
-			public static bool Prefix(MissionWeapon affectorWeapon)
-			{
-				if (BetterPikesHelper.IsPike(affectorWeapon) && !BetterPikesSettings.Instance.CanPikemenPerformCinematicCombat)
-				{
-					// Disable cinematic combat for pikemen.
-					return false;
-				}
-
-				return true;
-			}
+			yield return AccessTools.Method(AccessTools.TypeByName("CCKillmoveDataAtk"), "PerformKillmove");
+			yield return AccessTools.Method(AccessTools.TypeByName("CCKillmoveDataPlayer"), "PerformKillmove");
+			yield return AccessTools.Method(AccessTools.TypeByName("CCMatchedCombatData"), "TryStart");
+			yield return AccessTools.Method(AccessTools.TypeByName("CinematicCombatMasterstrikeLogic"), "TryAiMasterstrike");
+			yield return AccessTools.Method(AccessTools.TypeByName("CinematicCombatMasterstrikeLogic"), "CinematicCombatMasterStrikePlayerLogic");
 		}
 
-		[HarmonyPatch]
-		[HarmonyPatchCategory("InteractionWithOtherMods")]
-		public class BetterPikesCinematicCombatInteractionPlayer
+		// Check whether Artem's Cinematic Combat is loaded.
+		private static bool Prepare() => TargetMethods().All(method => method != null);
+
+		public static bool Prefix(Agent affectedAgent)
 		{
-			private static IEnumerable<MethodBase> TargetMethods()
+			if (BetterPikesHelper.IsWieldingPike(affectedAgent) && !BetterPikesSettings.Instance.CanPikemenPerformCinematicCombat)
 			{
-				yield return AccessTools.Constructor(AccessTools.TypeByName("CCKillmoveDataPlayer"), new Type[] { typeof(object), typeof(object) });
-				yield return AccessTools.Constructor(AccessTools.TypeByName("CCMatchedCombatDataPlayer"), new Type[] { typeof(object), typeof(object) });
-				yield return AccessTools.Method(AccessTools.TypeByName("CinematicCombatMasterstrikeLogic"), "CinematicCombatMasterStrikePlayerLogic");
+				// Disable cinematic combat for pikemen.
+				return false;
 			}
 
-			// Check whether Artem's Cinematic Combat is loaded.
-			private static bool Prepare() => TargetMethods().All(method => method != null);
-
-			public static bool Prefix(Agent affectedAgent)
-			{
-				if (BetterPikesHelper.IsWieldingPike(affectedAgent) && !BetterPikesSettings.Instance.CanPikemenPerformCinematicCombat)
-				{
-					// Disable cinematic combat for pikemen.
-					return false;
-				}
-
-				return true;
-			}
+			return true;
 		}
 	}
 }
