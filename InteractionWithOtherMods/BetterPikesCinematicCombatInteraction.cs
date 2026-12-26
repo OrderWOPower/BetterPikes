@@ -10,6 +10,7 @@ namespace BetterPikes.InteractionWithOtherMods
 	public class BetterPikesCinematicCombatInteraction
 	{
 		[HarmonyPatch]
+		[HarmonyPatchCategory("InteractionWithOtherMods")]
 		public class BetterPikesCinematicCombatInteractionNonPlayer
 		{
 			private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("CinematicCombatMissionLogic"), "OnAgentHit");
@@ -30,6 +31,7 @@ namespace BetterPikes.InteractionWithOtherMods
 		}
 
 		[HarmonyPatch]
+		[HarmonyPatchCategory("InteractionWithOtherMods")]
 		public class BetterPikesCinematicCombatInteractionPlayer
 		{
 			private static IEnumerable<MethodBase> TargetMethods()

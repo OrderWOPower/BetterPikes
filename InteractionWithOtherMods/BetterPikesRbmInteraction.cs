@@ -7,6 +7,7 @@ namespace BetterPikes.InteractionWithOtherMods
 	public class BetterPikesRbmInteraction
 	{
 		[HarmonyPatch]
+		[HarmonyPatchCategory("InteractionWithOtherMods")]
 		public class BetterPikesRbmInteractionPanicFromCharge
 		{
 			private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.Inner(AccessTools.TypeByName("RBMAI.AgentAi"), "ChargeDamageCallbackPatch"), "PanicFromCharge");
@@ -27,6 +28,7 @@ namespace BetterPikes.InteractionWithOtherMods
 		}
 
 		[HarmonyPatch]
+		[HarmonyPatchCategory("InteractionWithOtherMods")]
 		public class BetterPikesRbmInteractionKickBash
 		{
 			private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.Inner(AccessTools.TypeByName("RBMStance.KickBash"), "AiKickBashComponent"), "CanAttempt");

@@ -11,9 +11,13 @@ namespace BetterPikes
 	{
 		private Harmony _harmony;
 
-		protected override void OnSubModuleLoad() => _harmony = new Harmony("mod.bannerlord.betterpikes");
+		protected override void OnSubModuleLoad()
+		{
+			_harmony = new Harmony("mod.bannerlord.betterpikes");
+			_harmony.PatchAllUncategorized();
+		}
 
-		protected override void OnGameStart(Game game, IGameStarter gameStarterObject) => _harmony.PatchAll();
+		protected override void OnGameStart(Game game, IGameStarter gameStarterObject) => _harmony.PatchCategory("InteractionWithOtherMods");
 
 		public override void OnBeforeMissionBehaviorInitialize(Mission mission)
 		{
@@ -29,6 +33,6 @@ namespace BetterPikes
 			}
 		}
 
-		public override void OnGameEnd(Game game) => _harmony.UnpatchAll("mod.bannerlord.betterpikes");
+		public override void OnGameEnd(Game game) => _harmony.UnpatchCategory("InteractionWithOtherMods");
 	}
 }

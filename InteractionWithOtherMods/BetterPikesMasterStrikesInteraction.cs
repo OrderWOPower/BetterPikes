@@ -5,6 +5,7 @@ using TaleWorlds.MountAndBlade;
 namespace BetterPikes.InteractionWithOtherMods
 {
 	[HarmonyPatch]
+	[HarmonyPatchCategory("InteractionWithOtherMods")]
 	public class BetterPikesMasterStrikesInteraction
 	{
 		private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("MasterstrikesLogic"), "IsAgentPairEligibleForMasterstrike");

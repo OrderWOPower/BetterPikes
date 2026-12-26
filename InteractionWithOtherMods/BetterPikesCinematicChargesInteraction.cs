@@ -7,6 +7,7 @@ namespace BetterPikes.InteractionWithOtherMods
 	public class BetterPikesCinematicChargesInteraction
 	{
 		[HarmonyPatch]
+		[HarmonyPatchCategory("InteractionWithOtherMods")]
 		public class BetterPikesCinematicChargesInteractionSprinting
 		{
 			private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("SprintAgentComponent"), "ShouldSprint");
@@ -27,6 +28,7 @@ namespace BetterPikes.InteractionWithOtherMods
 		}
 
 		[HarmonyPatch]
+		[HarmonyPatchCategory("InteractionWithOtherMods")]
 		public class BetterPikesCinematicChargesInteractionGiving
 		{
 			private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("CinematicChargesAgentComponent"), "TryPerformCharge");
@@ -47,6 +49,7 @@ namespace BetterPikes.InteractionWithOtherMods
 		}
 
 		[HarmonyPatch]
+		[HarmonyPatchCategory("InteractionWithOtherMods")]
 		public class BetterPikesCinematicChargesInteractionReceiving
 		{
 			private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("CinematicChargesAgentComponent"), "IsChargeable");
